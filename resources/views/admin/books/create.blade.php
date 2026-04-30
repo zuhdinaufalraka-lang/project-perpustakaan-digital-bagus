@@ -17,28 +17,11 @@
                     @csrf
                     
                     <div class="row g-4">
-                        <!-- COVER UPLOAD -->
-                        <div class="col-md-4">
-                            <div class="card h-100 border-start border-primary border-4 bg-light">
-                                <div class="card-body text-center p-4">
-                                    <div class="cover-preview mb-4 p-4 bg-white rounded shadow-sm" 
-                                         style="height: 250px; border: 3px dashed #dee2e6;">
-                                        <i class="fas fa-image fa-3x text-muted mb-3"></i>
-                                        <p class="text-muted mb-2">Cover Buku</p>
-                                        <small class="text-muted">JPG/PNG (Max 2MB)</small>
-                                    </div>
-                                    <input type="file" name="cover_image" class="form-control" accept="image/*">
-                                    @error('cover_image')
-                                        <div class="text-danger small mt-1">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
 
                         <!-- FORM FIELDS -->
                         <div class="col-md-8">
                             <!-- JUDUL -->
-                            <div class="mb-4">
+                            <div class="mb-8">
                                 <label class="form-label fw-bold">📖 Judul Buku <span class="text-danger">*</span></label>
                                 <input type="text" name="title" class="form-control @error('title') is-invalid @enderror" 
                                        value="{{ old('title') }}" required maxlength="255" placeholder="Contoh: Laravel 10 Pemula">

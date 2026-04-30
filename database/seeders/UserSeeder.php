@@ -12,15 +12,15 @@ class UserSeeder extends Seeder
         User::truncate();
         
         User::create([
-            'name' => 'Admin Kesesrejo',
-            'email' => 'admin@kesesrejo.com',
+            'name' => 'Admin raka',
+            'email' => 'admin@gmail.com',
             'password' => bcrypt('123456'),
             'role' => 'admin'
         ]);
 
         User::create([
             'name' => 'User Test',
-            'email' => 'user@kesesrejo.com', 
+            'email' => 'user@gmail.com', 
             'password' => bcrypt('123456'),
             'role' => 'user'
         ]);

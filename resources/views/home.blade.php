@@ -1,93 +1,90 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda - Kesesrejo Library')
+@section('title', 'Beranda - Perpus Raka')
 
 @section('content')
-<div class="row mb-5">
-    <div class="col-lg-8">
-        <h1 class="display-4 fw-bold text-primary mb-3">
-            <i class="fas fa-book-open me-3"></i>
-            Selamat Datang
+
+<!-- HERO -->
+<div class="row align-items-center mb-5">
+    
+    <div class="col-lg-7">
+        <h1 class="fw-bold display-5 mb-3">
+            📚 Perpustakaan Digital
         </h1>
-        <p class="lead text-muted mb-4">
-            Perpustakaan digital lengkap dengan sistem peminjaman online.
+        <p class="text-muted mb-4">
+            Pinjam buku dengan cepat, mudah, dan tanpa ribet langsung dari rumah.
         </p>
+
         <div class="d-flex gap-2 flex-wrap">
             <a href="{{ route('books.index') }}" class="btn btn-primary btn-lg">
                 <i class="fas fa-search me-2"></i>Katalog Buku
             </a>
+
             @auth
-                <a href="{{ route('user.borrows.index') }}" class="btn btn-outline-primary btn-lg">
-                    <i class="fas fa-list me-2"></i>Peminjaman Saya
-                </a>
+            <a href="{{ route('user.borrows.index') }}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-list me-2"></i>Peminjaman Saya
+            </a>
             @endauth
         </div>
     </div>
-    <div class="col-lg-4">
-        <img src="https://images.unsplash.com/photo-1507842217343-583bb7278b66?w=500&fit=crop" 
-             class="img-fluid rounded shadow" alt="Library">
+
+    <div class="col-lg-5 text-center">
+        <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=600"
+             class="img-fluid rounded shadow">
     </div>
+
 </div>
 
-{{-- FEATURED BOOKS --}}
-<section class="mb-5">
-    <div class="row">
-        <div class="col-12">
-            <h2 class="h3 text-center mb-4">
-                <i class="fas fa-star text-warning me-2"></i>Buku Tersedia
-            </h2>
-        </div>
-    </div>
-    
+
+<!-- BUKU TERSEDIA -->
+<section>
+
+    <h3 class="mb-4 fw-bold">
+        ⭐ Buku Tersedia
+    </h3>
+
     @php
-        $featuredBooks = \App\Models\Book::where('status', 'available')->take(6)->get();
+        $books = \App\Models\Book::where('status','available')->latest()->take(8)->get();
     @endphp
-    
-    @if($featuredBooks->count() > 0)
-        <div class="row g-4">
-            @foreach($featuredBooks as $book)
-            <div class="col-md-4 col-sm-6">
-                <div class="card h-100 shadow-sm hover-shadow">
-                    <div class="card-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="fas fa-book fa-3x text-primary"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">{{ Str::limit($book->title, 25) }}</h5>
-                        <p class="text-muted">{{ $book->author }}</p>
-                        <span class="badge bg-success">{{ $book->category }}</span>
-                        <div class="mt-3">
-                            @auth
-                                @if($book->stock > 0)
-                                    <form action="{{ route('books.borrow', $book) }}" method="POST" style="display:inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-success btn-sm">
-                                            <i class="fas fa-hand-holding"></i> Pinjam
-                                        </button>
-                                    </form>
-                                @else
-                                    <span class="badge bg-secondary">Stok Habis</span>
-                                @endif
-                            @else
-                                <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm">Login</a>
-                            @endauth
-                        </div>
-                    </div>
+
+    @if($books->count())
+
+        <div class="list-group shadow-sm">
+
+            @foreach($books as $book)
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+
+                <div>
+                    <h6 class="mb-1 fw-bold">{{ $book->title }}</h6>
+                    <small class="text-muted">
+                        {{ $book->author }} • {{ $book->category }}
+                    </small>
                 </div>
+
+                <div class="d-flex align-items-center gap-2">
+
+                    {{-- STATUS SAJA (TANPA TOMBOL PINJAM) --}}
+                    @if($book->stock > 0)
+                        <span class="badge bg-success">Tersedia</span>
+                    @else
+                        <span class="badge bg-secondary">Habis</span>
+                    @endif
+
+                </div>
+
             </div>
             @endforeach
+
         </div>
+
     @else
+
         <div class="text-center py-5">
-            <i class="fas fa-books fa-5x text-muted mb-4"></i>
-            <h4>Belum ada buku tersedia</h4>
-            @auth
-                @if(auth()->user()->isAdmin())
-                    <a href="{{ route('admin.books.create') }}" class="btn btn-primary btn-lg">
-                        <i class="fas fa-plus me-2"></i>Tambah Buku
-                    </a>
-                @endif
-            @endauth
+            <h5 class="text-muted">Belum ada buku tersedia</h5>
         </div>
+
     @endif
+
 </section>
+
 @endsection

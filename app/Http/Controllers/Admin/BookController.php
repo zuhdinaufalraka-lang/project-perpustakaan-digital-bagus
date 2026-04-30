@@ -11,7 +11,7 @@ class BookController extends Controller
 {
     public function index()
     {
-        $books = Book::withCount('borrows')->paginate(10);
+        $books = Book::withCount('borrows')->latest()->paginate(10);
         return view('admin.books.index', compact('books'));
     }
 
@@ -34,14 +34,19 @@ class BookController extends Controller
             'stock' => 'required|integer|min:1'
         ]);
 
-        $data = $request->all();
-        
+        $data = $request->only([
+            'title', 'author', 'isbn', 'description',
+            'publish_date', 'category', 'stock'
+        ]);
+
         if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $request->file('cover_image')->store('covers', 'public');
+            $data['cover_image'] = $request->file('cover_image')
+                ->store('covers', 'public');
         }
-        
+
         if ($request->hasFile('file_path')) {
-            $data['file_path'] = $request->file('file_path')->store('books', 'public');
+            $data['file_path'] = $request->file('file_path')
+                ->store('books', 'public');
         }
 
         Book::create($data);
@@ -72,20 +77,27 @@ class BookController extends Controller
             'stock' => 'required|integer|min:1'
         ]);
 
-        $data = $request->all();
-        
+        $data = $request->only([
+            'title', 'author', 'isbn', 'description',
+            'publish_date', 'category', 'stock'
+        ]);
+
         if ($request->hasFile('cover_image')) {
             if ($book->cover_image) {
                 Storage::disk('public')->delete($book->cover_image);
             }
-            $data['cover_image'] = $request->file('cover_image')->store('covers', 'public');
+
+            $data['cover_image'] = $request->file('cover_image')
+                ->store('covers', 'public');
         }
-        
+
         if ($request->hasFile('file_path')) {
             if ($book->file_path) {
                 Storage::disk('public')->delete($book->file_path);
             }
-            $data['file_path'] = $request->file('file_path')->store('books', 'public');
+
+            $data['file_path'] = $request->file('file_path')
+                ->store('books', 'public');
         }
 
         $book->update($data);
@@ -96,12 +108,16 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
+        // hapus file cover
         if ($book->cover_image) {
             Storage::disk('public')->delete($book->cover_image);
         }
+
+        // hapus file pdf
         if ($book->file_path) {
             Storage::disk('public')->delete($book->file_path);
         }
+
         $book->delete();
 
         return redirect()->route('admin.books.index')
